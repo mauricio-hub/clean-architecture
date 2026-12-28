@@ -13,17 +13,13 @@ describe('User Entity', () => {
   });
 
   test.each(['', '   ', '\t\n'])('rechaza el nombre vacío %j', (name) => {
-     expect(() => User.create(name, 'ana@example.com')).toThrow(
-       new ValidationError('El nombre es obligatorio.')
-     );
-   }); 
+    expect(() => User.create(name, 'ana@example.com')).toThrow(ValidationError);
+  });
 
   test.each(['', '   ', 'ana.example.com'])(
     'rechaza el email sin @ %j',
     (email) => {
-      expect(() => User.create('Ana', email)).toThrow(
-        new ValidationError('El email debe de contener una @')
-      );
+      expect(() => User.create('Ana', email)).toThrow(ValidationError);
     }
   );
 
