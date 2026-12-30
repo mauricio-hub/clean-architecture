@@ -1,28 +1,46 @@
-import { json, Router } from "express";
+import { json, response, Router } from "express";
 import { ConflictError, ValidationError } from "../../../shared/domain/errors/domain.error.ts";
 import type { RegisterUserUseCase } from "../../application/use-cases/register-user.use-case.ts";
+import { requireJson } from "../../../server/presentation/http/require-json.ts";
+import { validateBody } from "../../../server/presentation/http/validate-body.ts";
+import { RegisterUserSchema } from "../schemas/register-user.schema.ts";
+import type { RegisterUserController } from "../controllers/register-user.controller.ts";
+import type { FindUserEmailController } from "../controllers/find-email.controller.ts";
 
-export function createUserRoutes(registerUser: RegisterUserUseCase) {
+export function createUserRoutes(
+    registerUserController: RegisterUserController,
+    findEmailUserConttroller:FindUserEmailController
+) {
     const router = Router();
 
-    router.post("/", json(), async (request, response) => {
-        const { name, email } = request.body ?? {};
-        if (typeof name !== "string" || typeof email !== "string") {
-            response.status(400).json({ message: "Name and email must be strings" });
-            return;
-        }
+    router.post("/",
+        requireJson,
+        json({ limit: '64kb' }),
+        validateBody(RegisterUserSchema),
 
-        try {
-            const user = await registerUser.execute(name, email);
-            response.status(201).json(user);
-        } catch (error) {
-            if (error instanceof ValidationError || error instanceof ConflictError) {
-                response.status(error instanceof ConflictError ? 409 : 400).json({ message: error.message });
-                return;
-            }
-            throw error;
-        }
-    });
+        async (request, response) => {
+            const body = request.body
+            const user = await registerUserController.handle(body)
+            response.status(201).json(user)
+      
+        });
+
+    router.get('/:email',async (req,res)=>{
+          
+        const email = req.params.email
+
+        const user = await findEmailUserConttroller.handle(email)
+         
+        res.status(200).json(user)
+
+    })   
+
+    router.all('/', (_request, response) => {
+        response.set('Allow', 'POST').status(405)
+            .json({
+                error: 'metodo no permitdo'
+            })
+    })
 
     return router;
 }

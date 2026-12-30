@@ -16,7 +16,7 @@ export class User {
 
     static create(name: string, email: string): User {
         const cleanName = name.trim();
-        const cleanEmail = email.trim().toLocaleLowerCase();
+        const cleanEmail = User.normalizeEmail(email)
 
         if (!cleanName) {
             throw new ValidationError('Name is required');
@@ -28,5 +28,10 @@ export class User {
 
         return new User(cleanName, cleanEmail);
 
+    }
+
+
+    static normalizeEmail(email:string){
+        return email.trim().toLocaleLowerCase();
     }
 }
