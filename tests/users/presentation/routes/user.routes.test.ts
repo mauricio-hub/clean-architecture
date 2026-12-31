@@ -16,10 +16,12 @@ test('finds a registered user by the email in the URL', async () => {
       body: JSON.stringify(user),
     });
     expect(registration.status).toBe(201);
+    const registered = await registration.json();
+    expect(registered).toEqual({ ...user, role: 'user', id: expect.any(String) });
 
     const response = await fetch(`${url}/ANA@example.com`);
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual(user);
+    expect(await response.json()).toEqual(registered);
   } finally {
     server.close();
   }
