@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { expect, test, vi } from 'vitest';
-import { createApplication, createSqliteApp } from '../src/app.composition.ts';
+import { createApplication, createApp } from '../src/app.composition.ts';
 
 test('creates the default database inside data on first startup', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'app-storage-'));
@@ -40,7 +40,7 @@ test('closes the application database only once', () => {
 test('initializes user storage on the supplied SQLite connection', () => {
   const db = new Database(':memory:');
   try {
-    createSqliteApp(db);
+    createApp(db);
     expect(db.prepare('SELECT * FROM users').all()).toEqual([]);
   } finally {
     db.close();

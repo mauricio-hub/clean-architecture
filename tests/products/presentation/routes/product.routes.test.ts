@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import { once } from 'node:events';
-import { createApp } from '../../../../src/app.composition.ts';
+import { createApplication } from '../../../../src/app.composition.ts';
 
 const input = { name: 'Book', description: 'Paperback', stock: 0, price: 9.99, category: 'Books', images: ['https://example.org/book.jpg'] };
 
 test('creates, finds and lists products without saving invalid requests', async () => {
-    const server = createApp().listen(0, '127.0.0.1');
+    const { app, close } = createApplication(':memory:');
+    const server = app.listen(0, '127.0.0.1');
     try {
         await once(server, 'listening');
         const address = server.address();
@@ -34,5 +35,6 @@ test('creates, finds and lists products without saving invalid requests', async 
         expect((await fetch(url + '/missing')).status).toBe(404);
     } finally {
         server.close();
+        close();
     }
 });

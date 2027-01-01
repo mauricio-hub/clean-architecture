@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import { once } from 'node:events';
-import { createApp } from '../../../../src/app.composition.ts';
+import { createApplication } from '../../../../src/app.composition.ts';
 
 const input = { reference: 'PAY-001', amount: 150000, customerId: 'customer-001' };
 
 test('creates and reads payments through HTTP', async () => {
-    const server = createApp().listen(0, '127.0.0.1');
+    const { app, close } = createApplication(':memory:');
+    const server = app.listen(0, '127.0.0.1');
     try {
         await once(server, 'listening');
         const address = server.address();
@@ -36,5 +37,6 @@ test('creates and reads payments through HTTP', async () => {
         expect(await (await fetch(url)).json()).toEqual([payment]);
     } finally {
         server.close();
+        close();
     }
 });

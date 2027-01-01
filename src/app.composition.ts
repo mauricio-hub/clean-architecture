@@ -21,8 +21,6 @@ import { ListProductsController } from './products/presentation/controllers/list
 import { UuidAdapter } from "./shared/infrastructure/adapters/uuid.adapter.ts";
 import { createExpressApp } from "./server/presentation/config/express.config.ts";
 import { createPublicRouter } from "./server/presentation/routes/public.routes.ts";
-import type { UserRepository } from './users/domain/repositories/user.repository.ts';
-import { InMemoryUserRepository } from "./users/infrastructure/repositories/in-memory.user-repository.ts";
 import { RegisterUserUseCase } from "./users/application/use-cases/register-user.use-case.ts";
 import { RegisterUserController } from "./users/presentation/controllers/register-user.controller.ts";
 import { createUserRoutes } from "./users/presentation/routes/user.routes.ts";
@@ -37,50 +35,49 @@ export function createApplication(filename = 'data/users.sqlite') {
     };
 
     try {
-        return { app: createSqliteApp(db), close };
+        return { app: createApp(db), close };
     } catch (error) {
         close();
         throw error;
     }
 }
 
-export function createSqliteApp(db: Database.Database) {
-    return createApp(new SqliteUserRepository(db));
-}
-
-export function createApp(userRepository: UserRepository = new InMemoryUserRepository()) {
-    
-    // Initialize use cases
-    const registerUserUseCase = new RegisterUserUseCase(userRepository, new UuidAdapter());
-
-    // Initialize controllers
-    const registerUserController = new RegisterUserController(registerUserUseCase)
-
-    const findEmailUseCase = new FindEmailUserUseCase(userRepository)
-
-    const findEmailUserController = new  FindUserEmailController(findEmailUseCase)
-    
-    const router = Router();
-
-    router.use("/", createPublicRouter());
-
-    //TODO: /users
-    router.use('/users',createUserRoutes(registerUserController,findEmailUserController))
-
-
+export function createApp(db: Database.Database) {
+    // Repositories
+    const userRepository = new SqliteUserRepository(db);
     const paymentRepository = new InMemoryPaymentRepository();
-    const createPayment = new CreatePaymentController(new CreatePaymentUseCase(paymentRepository, new UuidAdapter()));
-    const findPayment = new FindPaymentController(new FindPaymentUseCase(paymentRepository));
-    const listPayments = new ListPaymentsController(new ListPaymentsUseCase(paymentRepository));
-    router.use('/payments', createPaymentRoutes(createPayment, findPayment, listPayments));
     const productRepository = new InMemoryProductRepository();
-    const createProduct = new CreateProductController(new CreateProductUseCase(productRepository, new UuidAdapter()));
-    const findProduct = new FindProductController(new FindProductUseCase(productRepository));
-    const listProducts = new ListProductsController(new ListProductsUseCase(productRepository));
-    router.use('/products', createProductRoutes(createProduct, findProduct, listProducts));
-    
 
+    // Use cases
+    const registerUser = new RegisterUserUseCase(userRepository, new UuidAdapter());
+    const findUser = new FindEmailUserUseCase(userRepository);
+    const createPayment = new CreatePaymentUseCase(paymentRepository, new UuidAdapter());
+    const findPayment = new FindPaymentUseCase(paymentRepository);
+    const listPayments = new ListPaymentsUseCase(paymentRepository);
+    const createProduct = new CreateProductUseCase(productRepository, new UuidAdapter());
+    const findProduct = new FindProductUseCase(productRepository);
+    const listProducts = new ListProductsUseCase(productRepository);
+
+    // Controllers
+    const registerUserController = new RegisterUserController(registerUser);
+    const findUserController = new FindUserEmailController(findUser);
+    const createPaymentController = new CreatePaymentController(createPayment);
+    const findPaymentController = new FindPaymentController(findPayment);
+    const listPaymentsController = new ListPaymentsController(listPayments);
+    const createProductController = new CreateProductController(createProduct);
+    const findProductController = new FindProductController(findProduct);
+    const listProductsController = new ListProductsController(listProducts);
+
+    // Routes
+    const router = Router();
+    router.use('/', createPublicRouter());
+    router.use('/users', createUserRoutes(registerUserController, findUserController));
+    router.use('/payments', createPaymentRoutes(
+        createPaymentController, findPaymentController, listPaymentsController
+    ));
+    router.use('/products', createProductRoutes(
+        createProductController, findProductController, listProductsController
+    ));
 
     return createExpressApp(router);
-
 }

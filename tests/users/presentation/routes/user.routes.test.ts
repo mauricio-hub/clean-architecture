@@ -1,9 +1,10 @@
 import { once } from 'node:events';
 import { expect, test } from 'vitest';
-import { createApp } from '../../../../src/app.composition.ts';
+import { createApplication } from '../../../../src/app.composition.ts';
 
 test('finds a registered user by the email in the URL', async () => {
-  const server = createApp().listen(0, '127.0.0.1');
+  const { app, close } = createApplication(':memory:');
+  const server = app.listen(0, '127.0.0.1');
   try {
     await once(server, 'listening');
     const address = server.address();
@@ -24,5 +25,6 @@ test('finds a registered user by the email in the URL', async () => {
     expect(await response.json()).toEqual(registered);
   } finally {
     server.close();
+    close();
   }
 });
