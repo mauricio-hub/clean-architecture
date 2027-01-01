@@ -60,6 +60,10 @@ export class User {
     }
 
 
+    static restore(data: Pick<User, 'id' | 'name' | 'email' | 'role'>): User {
+        return new User(data);
+    }
+
     static normalizeEmail(email: string) {
         return email.trim().toLocaleLowerCase();
     }

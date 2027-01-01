@@ -1,20 +1,22 @@
-import { createApp } from "./app.composition.ts";
-
-
+import { createApplication } from './app.composition.ts';
 
 const port = process.env.PORT || 3000;
 
-const server = createApp().listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-});
+const { app, close } = createApplication();
 
-//TODO: crear la app de express
+try {
+    const server = app.listen(port, () => {
+        console.log(`Server is running on port ${port}`);
+    });
 
-
-
-// manejar errores de express
-server.on("error", (error) => {
-    console.error("Error starting the server:", error);
-    process.exitCode = 1;
-});
+    server.once('close', close);
+    server.on('error', (error) => {
+        if (!server.listening) close();
+        console.error('Error starting the server:', error);
+        process.exitCode = 1;
+    });
+} catch (error) {
+    close();
+    throw error;
+}
 

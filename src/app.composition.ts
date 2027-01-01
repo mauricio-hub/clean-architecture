@@ -1,3 +1,6 @@
+import { mkdirSync } from 'node:fs';
+import Database from 'better-sqlite3';
+import { SqliteUserRepository } from './users/infrastructure/repositories/sqlite.user-repository.ts';
 import { Router } from "express";
 import { InMemoryPaymentRepository } from './payments/infrastructure/repositories/in-memory.payment-repository.ts';
 import { createPaymentRoutes } from './payments/presentation/routes/payment.routes.ts';
@@ -18,6 +21,7 @@ import { ListProductsController } from './products/presentation/controllers/list
 import { UuidAdapter } from "./shared/infrastructure/adapters/uuid.adapter.ts";
 import { createExpressApp } from "./server/presentation/config/express.config.ts";
 import { createPublicRouter } from "./server/presentation/routes/public.routes.ts";
+import type { UserRepository } from './users/domain/repositories/user.repository.ts';
 import { InMemoryUserRepository } from "./users/infrastructure/repositories/in-memory.user-repository.ts";
 import { RegisterUserUseCase } from "./users/application/use-cases/register-user.use-case.ts";
 import { RegisterUserController } from "./users/presentation/controllers/register-user.controller.ts";
@@ -25,14 +29,26 @@ import { createUserRoutes } from "./users/presentation/routes/user.routes.ts";
 import { FindUserEmailController } from "./users/presentation/controllers/find-email.controller.ts";
 import { FindEmailUserUseCase } from "./users/application/use-cases/find-user.use-case.ts";
 
+export function createApplication(filename = 'data/users.sqlite') {
+    if (filename === 'data/users.sqlite') mkdirSync('data', { recursive: true });
+    const db = new Database(filename);
+    const close = () => {
+        if (db.open) db.close();
+    };
 
+    try {
+        return { app: createSqliteApp(db), close };
+    } catch (error) {
+        close();
+        throw error;
+    }
+}
 
+export function createSqliteApp(db: Database.Database) {
+    return createApp(new SqliteUserRepository(db));
+}
 
-
-export function createApp() {
-
-    // Initialize repositories
-    const userRepository = new InMemoryUserRepository();
+export function createApp(userRepository: UserRepository = new InMemoryUserRepository()) {
     
     // Initialize use cases
     const registerUserUseCase = new RegisterUserUseCase(userRepository, new UuidAdapter());
