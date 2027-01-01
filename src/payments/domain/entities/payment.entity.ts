@@ -10,22 +10,36 @@ export interface CreatePaymentData {
     customerId: string;
 }
 
+export interface RestorePaymentData extends CreatePaymentData {
+    id: string;
+    status: PaymentStatus;
+    createdAt: Date | string;
+    updatedAt: Date | string;
+}
+
 export class Payment {
     readonly id: string;
     readonly reference: string;
     readonly amount: number;
-    readonly status: PaymentStatus = 'pending';
+    readonly status: PaymentStatus;
     readonly createdAt: Date;
     readonly updatedAt: Date;
     readonly customerId: string;
 
-    private constructor(id: string, data: CreatePaymentData) {
+    private constructor(
+        id: string,
+        data: CreatePaymentData,
+        status: PaymentStatus = 'pending',
+        createdAt: Date | string = new Date(),
+        updatedAt: Date | string = createdAt,
+    ) {
         this.id = id;
         this.reference = data.reference;
         this.amount = data.amount;
         this.customerId = data.customerId;
-        this.createdAt = new Date();
-        this.updatedAt = new Date(this.createdAt);
+        this.status = status;
+        this.createdAt = new Date(createdAt);
+        this.updatedAt = new Date(updatedAt);
         Object.freeze(this);
     }
 
@@ -39,5 +53,9 @@ export class Payment {
             throw new ValidationError('Amount must be a positive finite number');
         }
         return new Payment(idGenerator.generate(), { reference, amount, customerId });
+    }
+
+    static restore(data: RestorePaymentData): Payment {
+        return new Payment(data.id, data, data.status, data.createdAt, data.updatedAt);
     }
 }

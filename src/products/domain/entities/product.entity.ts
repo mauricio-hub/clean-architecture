@@ -51,4 +51,8 @@ export class Product {
 
         return new Product(idGenerator.generate(), { name, description, stock, price, category, images });
     }
+
+    static restore(data: Pick<Product, 'id' | 'name' | 'description' | 'stock' | 'price' | 'category' | 'images'>): Product {
+        return new Product(data.id, data);
+    }
 }

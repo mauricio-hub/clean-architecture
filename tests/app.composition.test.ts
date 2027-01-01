@@ -16,6 +16,8 @@ test('creates the default database inside data on first startup', () => {
     const db = new Database(join(cwd, 'data', 'users.sqlite'), { readonly: true });
     try {
       expect(db.prepare('SELECT * FROM users').all()).toEqual([]);
+      expect(db.prepare('SELECT * FROM products').all()).toEqual([]);
+      expect(db.prepare('SELECT * FROM payments').all()).toEqual([]);
     } finally {
       db.close();
     }

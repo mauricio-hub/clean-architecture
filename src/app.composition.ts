@@ -2,7 +2,7 @@ import { mkdirSync } from 'node:fs';
 import Database from 'better-sqlite3';
 import { SqliteUserRepository } from './users/infrastructure/repositories/sqlite.user-repository.ts';
 import { Router } from "express";
-import { InMemoryPaymentRepository } from './payments/infrastructure/repositories/in-memory.payment-repository.ts';
+import { SqlitePaymentRepository } from './payments/infrastructure/repositories/sqlite.payment-repository.ts';
 import { createPaymentRoutes } from './payments/presentation/routes/payment.routes.ts';
 import { CreatePaymentUseCase } from './payments/application/use-cases/create-payment.use-case.ts';
 import { CreatePaymentController } from './payments/presentation/controllers/create-payment.controller.ts';
@@ -10,7 +10,7 @@ import { FindPaymentUseCase } from './payments/application/use-cases/find-paymen
 import { FindPaymentController } from './payments/presentation/controllers/find-payment.controller.ts';
 import { ListPaymentsUseCase } from './payments/application/use-cases/list-payments.use-case.ts';
 import { ListPaymentsController } from './payments/presentation/controllers/list-payments.controller.ts';
-import { InMemoryProductRepository } from './products/infrastructure/repositories/in-memory.product-repository.ts';
+import { SqliteProductRepository } from './products/infrastructure/repositories/sqlite.product-repository.ts';
 import { createProductRoutes } from './products/presentation/routes/product.routes.ts';
 import { CreateProductUseCase } from './products/application/use-cases/create-product.use-case.ts';
 import { CreateProductController } from './products/presentation/controllers/create-product.controller.ts';
@@ -45,8 +45,8 @@ export function createApplication(filename = 'data/users.sqlite') {
 export function createApp(db: Database.Database) {
     // Repositories
     const userRepository = new SqliteUserRepository(db);
-    const paymentRepository = new InMemoryPaymentRepository();
-    const productRepository = new InMemoryProductRepository();
+    const paymentRepository = new SqlitePaymentRepository(db);
+    const productRepository = new SqliteProductRepository(db);
 
     // Use cases
     const registerUser = new RegisterUserUseCase(userRepository, new UuidAdapter());
