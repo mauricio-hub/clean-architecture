@@ -1,0 +1,6 @@
+interface:
+  display_name: "Clean Architecture"
+  short_description: "Build and review frontend and backend features"
+  default_prompt: "Use $clean-architecture to review the current module for dependency direction and DIP violations."
+policy:
+  allow_implicit_invocation: true
