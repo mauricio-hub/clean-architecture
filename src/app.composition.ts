@@ -7,6 +7,14 @@ import { FindPaymentUseCase } from './payments/application/use-cases/find-paymen
 import { FindPaymentController } from './payments/presentation/controllers/find-payment.controller.ts';
 import { ListPaymentsUseCase } from './payments/application/use-cases/list-payments.use-case.ts';
 import { ListPaymentsController } from './payments/presentation/controllers/list-payments.controller.ts';
+import { InMemoryProductRepository } from './products/infrastructure/repositories/in-memory.product-repository.ts';
+import { createProductRoutes } from './products/presentation/routes/product.routes.ts';
+import { CreateProductUseCase } from './products/application/use-cases/create-product.use-case.ts';
+import { CreateProductController } from './products/presentation/controllers/create-product.controller.ts';
+import { FindProductUseCase } from './products/application/use-cases/find-product.use-case.ts';
+import { FindProductController } from './products/presentation/controllers/find-product.controller.ts';
+import { ListProductsUseCase } from './products/application/use-cases/list-products.use-case.ts';
+import { ListProductsController } from './products/presentation/controllers/list-products.controller.ts';
 import { UuidAdapter } from "./shared/infrastructure/adapters/uuid.adapter.ts";
 import { createExpressApp } from "./server/presentation/config/express.config.ts";
 import { createPublicRouter } from "./server/presentation/routes/public.routes.ts";
@@ -49,6 +57,11 @@ export function createApp() {
     const findPayment = new FindPaymentController(new FindPaymentUseCase(paymentRepository));
     const listPayments = new ListPaymentsController(new ListPaymentsUseCase(paymentRepository));
     router.use('/payments', createPaymentRoutes(createPayment, findPayment, listPayments));
+    const productRepository = new InMemoryProductRepository();
+    const createProduct = new CreateProductController(new CreateProductUseCase(productRepository, new UuidAdapter()));
+    const findProduct = new FindProductController(new FindProductUseCase(productRepository));
+    const listProducts = new ListProductsController(new ListProductsUseCase(productRepository));
+    router.use('/products', createProductRoutes(createProduct, findProduct, listProducts));
     
 
 
